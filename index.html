@@ -1,32 +1,147 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="cs">
 <head>
-<meta charset="UTF-8">
-<title>Kvíz hub</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Poznávačka hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <a class="home" href="https://n1kisek.github.io/studyhub/"><i aria-hidden="true">←</i>Zpět</a>
+    <h1><small id="sub">Houby našich lesů</small>Poznávačka hub</h1>
+  </header>
 
-<div id="quiz-container">
-    <h2>Kvíz hub</h2>
-    <p id="question"></p>
-    <img id="mushroom-image" src="" alt="Obrázek houby">
-    
-    <input type="text" id="answer" placeholder="Zadej název houby">
-    
-    <div id="buttons-container">
-        <button id="idontknow-btn">Nevím</button>
-        <button id="submit-btn">Ověřit</button>
-        <button id="next-btn" disabled>Další</button>
+  <nav class="tabs" role="tablist">
+    <button class="tab" id="tab-quiz" role="tab" aria-selected="true">Kvíz</button>
+    <button class="tab" id="tab-cards" role="tab" aria-selected="false">Kartičky</button>
+    <button class="tab" id="tab-atlas" role="tab" aria-selected="false">Seznam</button>
+  </nav>
+
+  <section id="quiz">
+    <div class="quizbar">
+      <span>Houba <b id="pos">1</b> / <b id="total">0</b></span>
+      <span>Správně <b id="score-ok">0</b> · Špatně <b id="score-bad">0</b> · Nevím <b id="score-skip">0</b> · Čas <b id="timer">0:00</b></span>
     </div>
-    
-    <p id="feedback"></p>
-    <p id="score">Správně: 0 Špatně: 0</p>
-    <p id="timer">Čas: 0 s</p>
-    <p id="signature">NKSK</p>
+    <div class="progress"><i id="bar"></i></div>
+
+    <div class="card" id="qcard">
+      <div class="specimen" id="qimg"></div>
+      <form class="answer" id="qform" autocomplete="off">
+        <input id="qinput" type="text" placeholder="Napiš název houby, např. Hřib smrkový" aria-label="Název houby" spellcheck="false" autocapitalize="sentences">
+        <button class="btn primary" id="btn-confirm" type="submit">Ověřit</button>
+      </form>
+      <div class="feedback" id="qfeedback" hidden></div>
+      <div class="nav">
+        <button class="btn" id="btn-prev" type="button">← Předchozí</button>
+        <button class="btn" id="btn-idk" type="button">Nevím</button>
+        <button class="btn" id="btn-next" type="button">Další →</button>
+      </div>
+    </div>
+
+    <div class="card done" id="qdone" hidden>
+      <h2 id="done-title">Hotovo!</h2>
+      <p id="done-text"></p>
+      <div class="nav">
+        <button class="btn primary" id="btn-wrong" type="button">Zopakovat chybné</button>
+        <button class="btn" id="btn-restart2" type="button">Nové kolo (zamíchat)</button>
+      </div>
+    </div>
+
+    <div class="tools">
+      <button class="btn" id="btn-restart" type="button">Zamíchat a začít znovu</button>
+    </div>
+  </section>
+
+  <section id="cards" hidden>
+    <div class="quizbar">
+      <span>Zbývá v balíčku <b id="fc-left">0</b></span>
+      <span>Umím <b id="fc-known">0</b> / <b id="fc-total">0</b></span>
+    </div>
+    <div class="progress"><i id="fc-bar"></i></div>
+
+    <div id="fc-play">
+      <div class="flip" id="fc-card" tabindex="0" role="button" aria-label="Otočit kartičku">
+        <div class="flip-inner">
+          <div class="face front">
+            <span class="fc-name" id="fc-front-name"></span>
+            <div class="specimen" id="fc-img"></div>
+            <span class="flip-hint">Klikni nebo zmáčkni mezerník pro otočení</span>
+          </div>
+          <div class="face back">
+            <div class="specimen small" id="fc-img2"></div>
+            <span class="fc-name" id="fc-name"></span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button class="btn" id="fc-prev" type="button">← Předchozí</button>
+        <button class="btn bad" id="fc-no" type="button">Ještě ne</button>
+        <button class="btn good" id="fc-yes" type="button">Umím ✓</button>
+        <button class="btn" id="fc-next" type="button">Další →</button>
+      </div>
+    </div>
+
+    <div class="card done" id="fc-done" hidden>
+      <h2>Celý balíček umíš!</h2>
+      <p id="fc-done-text"></p>
+      <div class="nav"><button class="btn primary" id="fc-again" type="button">Projet znovu</button></div>
+    </div>
+
+    <div class="tools">
+      <button class="btn" id="fc-restart" type="button">Zamíchat a začít znovu</button>
+    </div>
+  </section>
+
+  <section id="atlas" hidden>
+    <div class="atlas-bar">
+      <input class="filter" id="filter" type="search" placeholder="Hledat houbu…" aria-label="Hledat houbu">
+      <div class="seg" role="group" aria-label="Jména">
+        <button type="button" id="names-show" aria-pressed="true">Ukázat jména</button>
+        <button type="button" id="names-hide" aria-pressed="false">Schovat jména</button>
+      </div>
+    </div>
+    <div class="atlas-tools">
+      <span id="atlas-count"></span>
+      <span id="atlas-mode">Klikni na obrázek pro zvětšení</span>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <div class="lightbox" id="lb" hidden role="dialog" aria-modal="true" aria-label="Detail houby">
+    <div class="lb-box">
+      <button class="lb-close" id="lb-close" type="button" aria-label="Zavřít">✕</button>
+      <div class="lb-img" id="lb-img"></div>
+      <div class="lb-side">
+        <div class="lb-row">
+          <button class="btn" id="lb-prev" type="button" aria-label="Předchozí houba">←</button>
+          <span class="lb-name" id="lb-name"></span>
+          <button class="btn" id="lb-next" type="button" aria-label="Další houba">→</button>
+        </div>
+        <span class="lb-count" id="lb-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="sig">NKSK</footer>
 </div>
 
+<script>
+/* ===== Data jsou v quiz.json (obrázek + název), obrázky ve složce output_images_json/ ===== */
+window.QUIZ = {
+  subtitle: "houby našich lesů",
+  noun: { one: "houba", few: "houby", many: "hub" },
+  timer: true,
+  load: () => fetch("quiz.json").then(r => r.json()).then(data => data.map(d => ({
+    img: d.image,
+    name: d.answer.charAt(0).toUpperCase() + d.answer.slice(1)
+  })))
+};
+</script>
 <script src="script.js"></script>
 </body>
 </html>
